@@ -161,7 +161,7 @@ export default function ReviewPanel({
                 )}
                 <div className="flex items-baseline gap-[8px]" dir="ltr">
                   {totals.savingsCents > 0 && (
-                    <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-compare line-through 2xl:text-[22px]">
+                    <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-sale line-through 2xl:text-[22px]">
                       {moneyFromCents(totals.compareTotalCents)}
                     </span>
                   )}

@@ -123,7 +123,7 @@ export default function ProductDetailModal({
                     onClick={() => onVariant(product.id, option.label)}
                     className={`inline-flex h-[32px] cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 text-[12px] font-medium text-ink transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
                       active
-                        ? 'border-save bg-chip-active-bg'
+                        ? 'border-brand bg-chip-active-bg'
                         : 'border-chip-border bg-surface hover:border-ink-faint'
                     }`}
                   >

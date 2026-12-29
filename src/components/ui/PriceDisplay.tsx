@@ -30,7 +30,7 @@ export default function PriceDisplay({
             {suffix}
           </div>
         )}
-        <div className="text-[16px] font-normal leading-none tabular-nums text-price-card md:text-[13px] lg:text-[16px] 2xl:text-[14px]">
+        <div className="text-[16px] font-normal leading-none tabular-nums text-brand md:text-[13px] lg:text-[16px] 2xl:text-[14px]">
           {currentText}
         </div>
       </div>
@@ -43,7 +43,7 @@ export default function PriceDisplay({
       dir="ltr"
     >
       {showCompare && (
-        <div className="text-[12px] font-medium leading-[16px] tabular-nums text-compare line-through md:text-[14px] 2xl:text-[16px]">
+        <div className="text-[12px] font-medium leading-[16px] tabular-nums text-sale line-through md:text-[14px] 2xl:text-[16px]">
           {money(compare)}
           {suffix}
         </div>

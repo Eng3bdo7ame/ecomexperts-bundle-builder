@@ -86,7 +86,7 @@ export default function ProductCard({
                   onClick={() => onVariant(product.id, option.label)}
                   className={`inline-flex h-[26px] min-w-[63px] cursor-pointer items-center justify-center gap-[3px] rounded-[2px] border-[0.5px] px-[4px] py-px text-[10px] font-medium leading-none tracking-[0.6px] text-ink transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 md:min-w-0 md:px-[3px] xl:min-w-[63px] xl:px-[4px] 2xl:min-w-0 2xl:px-[3px] ${
                     active
-                      ? 'border-save bg-chip-active-bg'
+                      ? 'border-brand bg-chip-active-bg'
                       : 'border-chip-border bg-surface hover:border-ink-faint'
                   }`}
                 >

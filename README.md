@@ -43,6 +43,6 @@ Run `npm test` for unit tests and `npm run build` followed by `npm run preview` 
 
 ## Variant asset note
 
-`Wyze Cam Floodlight v2` and `Wyze Battery Cam Pro` swap full-resolution WebP photos for White/Black. `Wyze Cam v4` (`Grey`, `Black`) and `Wyze Cam Pan v3` (`Black`) swap to their downloaded color assets in both card and review thumbnails; those three source swatch assets are `48×48` px, so dropping in higher-resolution photos later only requires replacing the files in `src/assets/images/`.
+All camera color variants swap full-resolution `480×480` WebP photos in both product cards and review thumbnails (`Wyze Cam v4` White/Grey/Black, `Wyze Cam Pan v3` White/Black, `Wyze Cam Floodlight v2` White/Black, and `Wyze Battery Cam Pro` White/Black).
 
 Built with React 19, TypeScript, Vite, Tailwind CSS 4, and `lucide-react`.

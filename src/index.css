@@ -56,8 +56,8 @@
   --theme-stepper-border: #e6ebf0;
   --theme-stepper-locked: #f1f1f2;
   --theme-chip-border: #cccccc;
-  --theme-chip-active-bg: rgba(29, 240, 187, 0.04);
-  --theme-learn-link: #0000ee;
+  --theme-chip-active-bg: rgba(78, 47, 210, 0.08);
+  --theme-learn-link: #4e2fd2;
   --theme-price-card: #575757;
   --theme-thumb: #ffffff;
   --theme-sale: #d8392b;
@@ -84,7 +84,7 @@
   --theme-stepper-border: #33394f;
   --theme-stepper-locked: #1a1e2a;
   --theme-chip-border: #383f56;
-  --theme-chip-active-bg: rgba(52, 211, 153, 0.14);
+  --theme-chip-active-bg: rgba(156, 133, 250, 0.16);
   --theme-learn-link: #9c85fa;
   --theme-price-card: #cfd4e2;
   --theme-thumb: #ffffff;

@@ -9,7 +9,10 @@ import swatchPanV3White from '../assets/images/swatch-pan-v3-white.webp'
 import wyzeBatteryCamProBlack from '../assets/images/wyze-battery-cam-pro-black.webp'
 import wyzeBatteryCamProWhite from '../assets/images/wyze-battery-cam-pro-white.webp'
 import wyzeCamFloodlightV2White from '../assets/images/wyze-cam-floodlight-v2-white.webp'
+import wyzeCamPanV3Black from '../assets/images/wyze-cam-pan-v3-black.webp'
 import wyzeCamPanV3White from '../assets/images/wyze-cam-pan-v3-white.webp'
+import wyzeCamV4Black from '../assets/images/wyze-cam-v4-black.webp'
+import wyzeCamV4Grey from '../assets/images/wyze-cam-v4-grey.webp'
 import wyzeCamV4White from '../assets/images/wyze-cam-v4-white.webp'
 import wyzeDuoCamDoorbell from '../assets/images/wyze-duo-cam-doorbell.webp'
 import wyzeMicrosd256gb from '../assets/images/wyze-microsd-256gb.webp'
@@ -72,8 +75,8 @@ export const PRODUCTS: Product[] = [
     image: wyzeCamV4White,
     variants: [
       { label: 'White', swatch: swatchCamV4White, image: wyzeCamV4White },
-      { label: 'Grey', swatch: swatchCamV4Grey, image: swatchCamV4Grey },
-      { label: 'Black', swatch: swatchCamV4Black, image: swatchCamV4Black },
+      { label: 'Grey', swatch: swatchCamV4Grey, image: wyzeCamV4Grey },
+      { label: 'Black', swatch: swatchCamV4Black, image: wyzeCamV4Black },
     ],
     defaultQuantity: 1,
   },
@@ -91,7 +94,7 @@ export const PRODUCTS: Product[] = [
     image: wyzeCamPanV3White,
     variants: [
       { label: 'White', swatch: swatchPanV3White, image: wyzeCamPanV3White },
-      { label: 'Black', swatch: swatchPanV3Black, image: swatchPanV3Black },
+      { label: 'Black', swatch: swatchPanV3Black, image: wyzeCamPanV3Black },
     ],
     defaultQuantity: 2,
   },
