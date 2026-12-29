@@ -30,7 +30,7 @@ export default function ProductArt({
   return (
     <div
       aria-hidden={alt === '' ? true : undefined}
-      className="flex h-[137px] w-[101px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-thumb 2xl:h-[144px] 2xl:w-full"
+      className="flex h-[137px] w-[101px] shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-thumb md:h-[112px] md:w-full xl:h-[137px] xl:w-[101px] 2xl:h-[144px] 2xl:w-full"
     >
       <img src={src} alt={alt} width={101} height={137} className={cardImgClass} />
     </div>

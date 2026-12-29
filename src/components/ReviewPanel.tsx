@@ -22,17 +22,6 @@ interface Props {
   onSave: () => void
 }
 
-function formatSavingsMessage(
-  hardwareSavingsCents: number,
-  planSavingsMonthlyCents: number,
-): string | null {
-  const parts: string[] = []
-  if (hardwareSavingsCents > 0) parts.push(moneyFromCents(hardwareSavingsCents))
-  if (planSavingsMonthlyCents > 0) parts.push(`${moneyFromCents(planSavingsMonthlyCents)}/mo`)
-  if (parts.length === 0) return null
-  return `Congrats! You’re saving ${parts.join(' + ')} on your security bundle!`
-}
-
 export default function ReviewPanel({
   quantities,
   variants,
@@ -50,11 +39,6 @@ export default function ReviewPanel({
   const totals = useMemo(
     () => calculateBundleTotals(PRODUCTS, quantities, FAST_SHIPPING),
     [quantities],
-  )
-
-  const savingsMessage = formatSavingsMessage(
-    totals.hardwareSavingsCents,
-    totals.planSavingsMonthlyCents,
   )
 
   const saveLabel =
@@ -167,7 +151,7 @@ export default function ReviewPanel({
               </div>
 
               <div className="flex flex-col items-end justify-center gap-[8px] 2xl:w-full 2xl:flex-row 2xl:items-center 2xl:justify-between">
-                {totals.hasHardware && (
+                {totals.financingMonthlyCents > 0 && (
                   <span
                     className="rounded-[3px] bg-brand-solid px-[8px] py-[5px] text-[12px] font-medium leading-none tracking-[-0.05em] text-on-brand 2xl:p-[8px] 2xl:text-[16px]"
                     dir="ltr"
@@ -175,45 +159,23 @@ export default function ReviewPanel({
                     as low as {moneyFromCents(totals.financingMonthlyCents)}/mo
                   </span>
                 )}
-                <div className="flex flex-col items-end gap-0.5" dir="ltr">
-                  <div className="flex items-baseline gap-[8px]">
-                    {totals.hasHardware ? (
-                      <>
-                        {totals.hardwareSavingsCents > 0 && (
-                          <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-compare line-through 2xl:text-[22px]">
-                            {moneyFromCents(totals.hardwareCompareCents)}
-                          </span>
-                        )}
-                        <span className="text-[24px] font-bold leading-[32px] tracking-[-0.00125em] tabular-nums text-brand 2xl:text-[28px]">
-                          {moneyFromCents(totals.hardwareTotalCents)}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        {totals.planSavingsMonthlyCents > 0 && (
-                          <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-compare line-through 2xl:text-[22px]">
-                            {moneyFromCents(totals.planCompareMonthlyCents)}/mo
-                          </span>
-                        )}
-                        <span className="text-[24px] font-bold leading-[32px] tracking-[-0.00125em] tabular-nums text-brand 2xl:text-[28px]">
-                          {moneyFromCents(totals.planMonthlyCents)}/mo
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  {totals.hasHardware && totals.hasPlan && (
-                    <span className="text-[12px] font-medium leading-none tabular-nums text-ink-soft">
-                      + {moneyFromCents(totals.planMonthlyCents)}/mo plan
+                <div className="flex items-baseline gap-[8px]" dir="ltr">
+                  {totals.savingsCents > 0 && (
+                    <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-compare line-through 2xl:text-[22px]">
+                      {moneyFromCents(totals.compareTotalCents)}
                     </span>
                   )}
+                  <span className="text-[24px] font-bold leading-[32px] tracking-[-0.00125em] tabular-nums text-brand 2xl:text-[28px]">
+                    {moneyFromCents(totals.totalCents)}
+                  </span>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col gap-[4px] pt-[10px]">
-              {savingsMessage && (
+              {totals.savingsCents > 0 && (
                 <p className="text-center text-[12px] font-semibold leading-none tracking-[-0.056px] text-save 2xl:text-[14px]">
-                  {savingsMessage}
+                  Congrats! You&rsquo;re saving {moneyFromCents(totals.savingsCents)} on your security bundle!
                 </p>
               )}
 

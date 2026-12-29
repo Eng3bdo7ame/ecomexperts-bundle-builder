@@ -1,6 +1,7 @@
 import iconDelivery from '../assets/icons/icon-delivery.svg'
 import iconPlanShield from '../assets/icons/icon-plan-shield.svg'
 import { getProductImage, type Product } from '../data/products'
+import { getEffectiveComparePrice, getEffectiveUnitPrice } from '../utils/pricing'
 import ProductArt from './ProductArt'
 import QuantityStepper from './QuantityStepper'
 import PriceDisplay from './ui/PriceDisplay'
@@ -24,6 +25,10 @@ export function ReviewProductRow({
 }: ProductRowProps) {
   const showVariant =
     variant && product.variants && variant !== product.variants[0].label
+  const unitPrice = getEffectiveUnitPrice(product)
+  const compareUnitPrice = getEffectiveComparePrice(product)
+  const linePrice = unitPrice * quantity
+  const lineCompare = compareUnitPrice > unitPrice ? compareUnitPrice * quantity : undefined
 
   if (product.category === 'plan') {
     const [prefix, ...rest] = product.name.split(' ')
@@ -49,8 +54,8 @@ export function ReviewProductRow({
           </div>
         </div>
         <PriceDisplay
-          compare={product.compareAt !== undefined ? product.compareAt * quantity : undefined}
-          price={product.price * quantity}
+          compare={lineCompare}
+          price={linePrice}
           suffix={product.suffix}
           variant="review"
         />
@@ -84,8 +89,8 @@ export function ReviewProductRow({
         />
       </div>
       <PriceDisplay
-        compare={product.compareAt !== undefined ? product.compareAt * quantity : undefined}
-        price={product.price * quantity}
+        compare={lineCompare}
+        price={linePrice}
         suffix={product.suffix}
         variant="review"
       />

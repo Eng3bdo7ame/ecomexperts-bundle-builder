@@ -1,21 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import ProductDetailModal from './components/ProductDetailModal'
 import ReviewPanel, { type SaveState } from './components/ReviewPanel'
 import StepAccordion from './components/StepAccordion'
-import UtilityControls, {
-  type Direction,
-  type ThemeMode,
-} from './components/UtilityControls'
 import { PRODUCTS, type Product } from './data/products'
 import {
   hasSelectedSensors,
-  loadSavedBundle,
   saveBundle,
   syncRequiredHub,
 } from './utils/pricing'
 
-const defaultQuantities = Object.fromEntries(
-  PRODUCTS.map((p) => [p.id, p.defaultQuantity]),
+const defaultQuantities = syncRequiredHub(
+  PRODUCTS,
+  Object.fromEntries(PRODUCTS.map((p) => [p.id, p.defaultQuantity])),
 )
 
 function getInitialOpenStep(): number {
@@ -23,35 +19,13 @@ function getInitialOpenStep(): number {
   return window.innerWidth >= 768 ? 0 : -1
 }
 
-function getInitialTheme(): ThemeMode {
-  if (typeof document === 'undefined') return 'light'
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-}
-
-function getInitialDir(): Direction {
-  if (typeof document === 'undefined') return 'ltr'
-  return document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
-}
-
 export default function App() {
-  const [initialState] = useState(() => loadSavedBundle(PRODUCTS, defaultQuantities))
   const [openStep, setOpenStep] = useState<number>(getInitialOpenStep)
-  const [quantities, setQuantities] = useState<Record<string, number>>(initialState.quantities)
-  const [variants, setVariants] = useState<Record<string, string>>(initialState.variants)
+  const [quantities, setQuantities] = useState<Record<string, number>>(defaultQuantities)
+  const [variants, setVariants] = useState<Record<string, string>>({})
   const [activeProduct, setActiveProduct] = useState<Product | null>(null)
   const [checkedOut, setCheckedOut] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>('idle')
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme)
-  const [dir, setDir] = useState<Direction>(getInitialDir)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    document.documentElement.setAttribute('data-theme', theme)
-  }, [theme])
-
-  useEffect(() => {
-    document.documentElement.dir = dir
-  }, [dir])
 
   const resetReviewStatus = () => {
     setCheckedOut(false)
@@ -71,9 +45,6 @@ export default function App() {
   const handleSave = () => {
     setSaveState(saveBundle(quantities, variants) ? 'saved' : 'error')
   }
-
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  const toggleDir = () => setDir((prev) => (prev === 'rtl' ? 'ltr' : 'rtl'))
 
   return (
     <div className="min-h-screen bg-surface font-sans">
@@ -111,15 +82,6 @@ export default function App() {
         onQuantity={setQuantity}
         onVariant={setVariant}
       />
-
-      <footer className="flex items-center justify-center border-t border-line bg-surface px-4 py-4">
-        <UtilityControls
-          theme={theme}
-          dir={dir}
-          onToggleTheme={toggleTheme}
-          onToggleDir={toggleDir}
-        />
-      </footer>
     </div>
   )
 }

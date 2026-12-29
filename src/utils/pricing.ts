@@ -1,13 +1,19 @@
-import type { Category, Product } from '../data/products'
+import type { Category } from '../data/products'
 
 export const STORAGE_KEY = 'saved-security-system'
 export const REQUIRED_HUB_ID = 'wyze-sense-hub'
+
+// Ratio derived from the design's financing pill ($19.19/mo on $187.89).
+const FINANCING_NUMERATOR = 1919
+const FINANCING_DENOMINATOR = 18789
 
 export interface PriceableItem {
   id: string
   category: Category
   price: number
   compareAt?: number
+  bundlePrice?: number
+  bundleCompareAt?: number
   minQuantity?: number
   maxQuantity?: number
   defaultQuantity: number
@@ -17,25 +23,22 @@ export interface PriceableItem {
 export interface BundleTotals {
   hasItems: boolean
   hasHardware: boolean
-  hasPlan: boolean
-  hardwareTotalCents: number
-  hardwareCompareCents: number
-  hardwareSavingsCents: number
-  planMonthlyCents: number
-  planCompareMonthlyCents: number
-  planSavingsMonthlyCents: number
+  totalCents: number
+  compareTotalCents: number
+  savingsCents: number
   financingMonthlyCents: number
-}
-
-export interface SavedBundleState {
-  quantities: Record<string, number>
-  variants: Record<string, string>
 }
 
 export const toCents = (amount: number): number => Math.round(amount * 100)
 
 export const moneyFromCents = (cents: number): string =>
   (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+
+export const getEffectiveUnitPrice = (product: PriceableItem): number =>
+  product.bundlePrice ?? product.price
+
+export const getEffectiveComparePrice = (product: PriceableItem): number =>
+  product.bundleCompareAt ?? product.compareAt ?? getEffectiveUnitPrice(product)
 
 export function hasSelectedSensors(
   products: readonly PriceableItem[],
@@ -76,117 +79,40 @@ export function getQuantityBounds(
 export function calculateBundleTotals(
   products: readonly PriceableItem[],
   quantities: Record<string, number>,
-  shipping: { price: number; compareAt: number },
+  shipping: { price: number },
 ): BundleTotals {
-  let hardwareTotalCents = 0
-  let hardwareCompareCents = 0
-  let planMonthlyCents = 0
-  let planCompareMonthlyCents = 0
+  let totalCents = 0
+  let compareTotalCents = 0
   let hasHardware = false
-  let hasPlan = false
+  let hasItems = false
 
   for (const product of products) {
     const qty = quantities[product.id] ?? 0
     if (qty <= 0) continue
 
-    const unitCents = toCents(product.price)
-    const compareCents = toCents(product.compareAt ?? product.price)
+    hasItems = true
+    if (product.category !== 'plan') hasHardware = true
 
-    if (product.category === 'plan') {
-      hasPlan = true
-      planMonthlyCents += unitCents * qty
-      planCompareMonthlyCents += compareCents * qty
-    } else {
-      hasHardware = true
-      hardwareTotalCents += unitCents * qty
-      hardwareCompareCents += compareCents * qty
-    }
+    totalCents += toCents(getEffectiveUnitPrice(product)) * qty
+    compareTotalCents += toCents(getEffectiveComparePrice(product)) * qty
   }
 
+  // Shipping is free by default; its $5.99 compare value is shown on its row
+  // only and excluded from the headline compare-at total to match the design.
   if (hasHardware) {
-    hardwareTotalCents += toCents(shipping.price)
-    hardwareCompareCents += toCents(shipping.compareAt)
+    totalCents += toCents(shipping.price)
   }
 
   return {
-    hasItems: hasHardware || hasPlan,
+    hasItems,
     hasHardware,
-    hasPlan,
-    hardwareTotalCents,
-    hardwareCompareCents,
-    hardwareSavingsCents: Math.max(0, hardwareCompareCents - hardwareTotalCents),
-    planMonthlyCents,
-    planCompareMonthlyCents,
-    planSavingsMonthlyCents: Math.max(0, planCompareMonthlyCents - planMonthlyCents),
-    financingMonthlyCents: hasHardware ? Math.round(hardwareTotalCents / 12) : 0,
-  }
-}
-
-export function parseSavedBundle(
-  raw: string | null,
-  products: readonly PriceableItem[],
-  defaults: Record<string, number>,
-): SavedBundleState {
-  const fallback: SavedBundleState = {
-    quantities: syncRequiredHub(products, { ...defaults }),
-    variants: {},
-  }
-  if (!raw) return fallback
-
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return fallback
-
-    const data = parsed as { quantities?: unknown; variants?: unknown }
-    const nextQuantities: Record<string, number> = { ...defaults }
-    const nextVariants: Record<string, string> = {}
-
-    if (data.quantities && typeof data.quantities === 'object') {
-      const savedQty = data.quantities as Record<string, unknown>
-      for (const product of products) {
-        if (product.id === REQUIRED_HUB_ID) continue
-        const value = savedQty[product.id]
-        if (typeof value === 'number' && Number.isFinite(value)) {
-          const min = product.minQuantity ?? 0
-          const max = product.maxQuantity ?? 99
-          nextQuantities[product.id] = Math.min(max, Math.max(min, Math.trunc(value)))
-        }
-      }
-    }
-
-    if (data.variants && typeof data.variants === 'object') {
-      const savedVariants = data.variants as Record<string, unknown>
-      for (const product of products) {
-        const value = savedVariants[product.id]
-        if (
-          typeof value === 'string' &&
-          product.variants?.some((option) => option.label === value)
-        ) {
-          nextVariants[product.id] = value
-        }
-      }
-    }
-
-    return {
-      quantities: syncRequiredHub(products, nextQuantities),
-      variants: nextVariants,
-    }
-  } catch {
-    return fallback
-  }
-}
-
-export function loadSavedBundle(
-  products: readonly Product[],
-  defaults: Record<string, number>,
-): SavedBundleState {
-  try {
-    return parseSavedBundle(localStorage.getItem(STORAGE_KEY), products, defaults)
-  } catch {
-    return {
-      quantities: syncRequiredHub(products, { ...defaults }),
-      variants: {},
-    }
+    totalCents,
+    compareTotalCents,
+    savingsCents: Math.max(0, compareTotalCents - totalCents),
+    financingMonthlyCents:
+      totalCents > 0
+        ? Math.round((totalCents * FINANCING_NUMERATOR) / FINANCING_DENOMINATOR)
+        : 0,
   }
 }
 

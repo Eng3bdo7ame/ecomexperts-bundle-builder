@@ -88,7 +88,9 @@ export default function QuantityStepper({
   return (
     <div
       className={`flex shrink-0 items-center py-[4px] ${
-        isReview ? 'w-[72px] justify-between' : 'gap-[10px] 2xl:gap-[7px]'
+        isReview
+          ? 'w-[72px] justify-between'
+          : 'gap-[10px] md:gap-[4px] lg:gap-[10px] 2xl:gap-[7px]'
       }`}
       role="group"
       aria-label={`Quantity for ${label}`}

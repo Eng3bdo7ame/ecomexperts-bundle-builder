@@ -25,12 +25,12 @@ export default function PriceDisplay({
         dir="ltr"
       >
         {showCompare && (
-          <div className="text-[16px] font-normal leading-none tabular-nums text-sale line-through 2xl:text-[14px]">
+          <div className="text-[16px] font-normal leading-none tabular-nums text-sale line-through md:text-[13px] lg:text-[16px] 2xl:text-[14px]">
             {money(compare)}
             {suffix}
           </div>
         )}
-        <div className="text-[16px] font-normal leading-none tabular-nums text-price-card 2xl:text-[14px]">
+        <div className="text-[16px] font-normal leading-none tabular-nums text-price-card md:text-[13px] lg:text-[16px] 2xl:text-[14px]">
           {currentText}
         </div>
       </div>

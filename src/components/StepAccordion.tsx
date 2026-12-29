@@ -22,9 +22,9 @@ function CaretTriangle({ open }: { open: boolean }) {
 
 function getGridClass(count: number): string {
   if (count === 2) {
-    return 'grid w-full grid-cols-1 gap-[15px] xl:grid-cols-2 2xl:mx-auto 2xl:max-w-[540px] 2xl:grid-cols-2'
+    return 'grid w-full grid-cols-1 gap-[15px] md:grid-cols-2 2xl:mx-auto 2xl:max-w-[540px] 2xl:grid-cols-2'
   }
-  return 'grid w-full grid-cols-1 gap-[15px] xl:grid-cols-2 2xl:grid-cols-5'
+  return 'grid w-full grid-cols-1 gap-[15px] md:grid-cols-2 2xl:grid-cols-5'
 }
 
 interface Props {
@@ -151,7 +151,7 @@ export default function StepAccordion({
                               onLearnMore={onLearnMore}
                               className={
                                 isCenteredLast
-                                  ? 'xl:col-span-2 xl:mx-auto xl:w-full xl:max-w-[360px] 2xl:col-span-1 2xl:mx-0 2xl:max-w-none'
+                                  ? 'md:col-span-2 md:mx-auto md:w-full md:max-w-[360px] 2xl:col-span-1 2xl:mx-0 2xl:max-w-none'
                                   : undefined
                               }
                             />

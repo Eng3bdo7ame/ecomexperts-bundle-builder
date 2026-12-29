@@ -33,6 +33,8 @@ export interface Product {
   description: string
   price: number
   compareAt?: number
+  bundlePrice?: number
+  bundleCompareAt?: number
   badge?: string
   variants?: ProductVariantOption[]
   image: string
@@ -69,9 +71,9 @@ export const PRODUCTS: Product[] = [
     badge: 'Save 22%',
     image: wyzeCamV4White,
     variants: [
-      { label: 'White', swatch: swatchCamV4White },
-      { label: 'Grey', swatch: swatchCamV4Grey },
-      { label: 'Black', swatch: swatchCamV4Black },
+      { label: 'White', swatch: swatchCamV4White, image: wyzeCamV4White },
+      { label: 'Grey', swatch: swatchCamV4Grey, image: swatchCamV4Grey },
+      { label: 'Black', swatch: swatchCamV4Black, image: swatchCamV4Black },
     ],
     defaultQuantity: 1,
   },
@@ -83,11 +85,13 @@ export const PRODUCTS: Product[] = [
     description: '360° pan and 180° tilt security camera.',
     price: 34.98,
     compareAt: 39.98,
+    bundlePrice: 23.99,
+    bundleCompareAt: 28.99,
     badge: 'Save 12%',
     image: wyzeCamPanV3White,
     variants: [
-      { label: 'White', swatch: swatchPanV3White },
-      { label: 'Black', swatch: swatchPanV3Black },
+      { label: 'White', swatch: swatchPanV3White, image: wyzeCamPanV3White },
+      { label: 'Black', swatch: swatchPanV3Black, image: swatchPanV3Black },
     ],
     defaultQuantity: 2,
   },
