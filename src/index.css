@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-  /* Palette sampled from the Figma design */
-  --color-brand: #4e2fd2;
-  --color-brand-dark: #3f24b4;
-  --color-brand-soft: #efeaff;
-  --color-ink: #1c1e26;
-  --color-ink-soft: #4b4f5c;
-  --color-ink-faint: #8a8f9e;
-  --color-line: #e3e6ef;
-  --color-panel: #f2f4fa;
-  --color-page: #f7f8fc;
-  --color-sale: #d92d20;
-  --color-save: #12805c;
+@theme {
+  --font-sans: "Inter", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Theme tokens */
+  --color-brand: var(--theme-brand);
+  --color-brand-solid: var(--theme-brand-solid);
+  --color-brand-solid-hover: var(--theme-brand-solid-hover);
+  --color-brand-soft: var(--theme-brand-soft);
+  --color-ink: var(--theme-ink);
+  --color-ink-soft: var(--theme-ink-soft);
+  --color-ink-faint: var(--theme-ink-faint);
+  --color-line: var(--theme-line);
+  --color-step-border: var(--theme-step-border);
+  --color-panel: var(--theme-panel);
+  --color-surface: var(--theme-surface);
+  --color-surface-elevated: var(--theme-surface-elevated);
+  --color-stepper-bg: var(--theme-stepper-bg);
+  --color-stepper-border: var(--theme-stepper-border);
+  --color-stepper-locked: var(--theme-stepper-locked);
+  --color-chip-border: var(--theme-chip-border);
+  --color-chip-active-bg: var(--theme-chip-active-bg);
+  --color-learn-link: var(--theme-learn-link);
+  --color-price-card: var(--theme-price-card);
+  --color-thumb: var(--theme-thumb);
+  --color-sale: var(--theme-sale);
+  --color-compare: var(--theme-compare);
+  --color-save: var(--theme-save);
+  --color-on-brand: #ffffff;
+
+  /* Layout metrics & motion */
+  --spacing-section-top: 1.9375rem; /* 31px */
+  --spacing-section-gap: 1.25rem;   /* 20px */
+  --ease-accordion: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: light;
+  --theme-brand: #4e2fd2;
+  --theme-brand-solid: #4e2fd2;
+  --theme-brand-solid-hover: #3f24b4;
+  --theme-brand-soft: #e6e0fb;
+  --theme-ink: #0b0d10;
+  --theme-ink-soft: #484848;
+  --theme-ink-faint: #a8b2bd;
+  --theme-line: #ced6de;
+  --theme-step-border: #1f1f1f;
+  --theme-panel: #edf4ff;
+  --theme-surface: #ffffff;
+  --theme-surface-elevated: #ffffff;
+  --theme-stepper-bg: #f0f4f7;
+  --theme-stepper-border: #e6ebf0;
+  --theme-stepper-locked: #f1f1f2;
+  --theme-chip-border: #cccccc;
+  --theme-chip-active-bg: rgba(29, 240, 187, 0.04);
+  --theme-learn-link: #0000ee;
+  --theme-price-card: #575757;
+  --theme-thumb: #ffffff;
+  --theme-sale: #d8392b;
+  --theme-compare: #6f7882;
+  --theme-save: #0aa288;
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-brand: #9c85fa;
+  --theme-brand-solid: #5b3ee0;
+  --theme-brand-solid-hover: #4d32c9;
+  --theme-brand-soft: #261f47;
+  --theme-ink: #f3f4f8;
+  --theme-ink-soft: #bcc2d2;
+  --theme-ink-faint: #8991a7;
+  --theme-line: #2c3142;
+  --theme-step-border: #434a61;
+  --theme-panel: #161b29;
+  --theme-surface: #12151e;
+  --theme-surface-elevated: #1e2230;
+  --theme-stepper-bg: #24293a;
+  --theme-stepper-border: #33394f;
+  --theme-stepper-locked: #1a1e2a;
+  --theme-chip-border: #383f56;
+  --theme-chip-active-bg: rgba(52, 211, 153, 0.14);
+  --theme-learn-link: #9c85fa;
+  --theme-price-card: #cfd4e2;
+  --theme-thumb: #ffffff;
+  --theme-sale: #f97066;
+  --theme-compare: #8991a7;
+  --theme-save: #34d399;
 }
 
 body {
-  background: var(--color-page);
+  background: var(--color-surface);
   color: var(--color-ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

@@ -1,58 +1,40 @@
 # Bundle Builder
 
-React take-home: a 4-step security system bundle builder with a live
-review panel, rebuilt from the Figma design in the brief.
+A responsive 4-step security system bundle builder with a live review summary.
 
-## Running it
+## Running locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Vite prints the local URL (usually http://localhost:5173).
-`npm run build` + `npm run preview` for the production build.
+Run `npm test` for unit tests and `npm run build` followed by `npm run preview` to inspect the production build.
 
-## How it's put together
+## Structure
 
-- `src/data/products.ts` — the catalog: steps, products, prices, variants,
-  default quantities. Everything renders from this.
-- `StepAccordion` — the 4 steps. One open at a time, cameras open first,
-  "Next: …" moves you down the list.
-- `ProductCard` — badge, artwork, description, color picker (only on
-  products that have colors), quantity stepper, pricing. Quantity above
-  zero gets the purple border.
-- `ReviewPanel` — selected items grouped by Cameras / Sensors /
-  Accessories / Plan, with their own steppers synced to the cards, shipping,
-  guarantee seal, financing line, total, savings, Checkout (just shows a
-  confirmation) and "Save my system for later" (localStorage).
+- `src/data/products.ts` — steps, product catalog, prices, variant options, shipping, and currency formatting.
+- `src/utils/pricing.ts` — integer-cents totals, hardware vs. monthly plan separation, required Sense Hub sync, and safe `localStorage` persistence.
+- `src/components/StepAccordion.tsx` — smooth collapsible 4-step accordion with `<h2>` headings, `grid-template-rows` transitions, and rotating caret.
+- `src/components/ProductCard.tsx` — clickable card toggle (`0 ↔ 1`, keeping required hardware synced to sensors), badge, product photo, color swatches, `Learn More` modal trigger, quantity stepper, and pricing.
+- `src/components/ProductDetailModal.tsx` — accessible dialog showing product details, color swatches, and add/remove action.
+- `src/components/QuantityStepper.tsx` — synced stepper controls for both product cards and review rows.
+- `src/components/ReviewPanel.tsx` & `ReviewItemRow.tsx` — grouped summary (`Cameras`, `Sensors`, `Accessories`, `Plan`), shipping row, guarantee seal, financing estimate, separate recurring plan line, live savings/totals, checkout confirmation, and `localStorage` save/restore.
+- `src/components/UtilityControls.tsx` — footer controls for Light/Dark theme and LTR/RTL direction.
+- `src/components/ui/` — shared primitives (`Button`, `PriceDisplay`, `GuaranteeSeal`, `StepIcon`).
+- `src/assets/images/` & `src/assets/icons/` — optimized WebP product images, color swatches, guarantee badge, and UI SVG icons.
+- `tests/pricing.test.ts` — Node test suite covering pricing math, shipping rules, hub sync, and saved-state validation.
 
-State is plain `useState` in `App` — quantities and chosen variants keyed by
-product id. No store needed at this size.
+## Responsive breakpoints
 
-## Decisions and assumptions
+- **Below `768px`:** single-column mobile view with the `"Let’s get started!"` heading, collapsed steps showing selected counts, edge-to-edge review panel below, and full-width buttons.
+- **`768px–1535px` (`md:`–`xl:`):** two-column desktop view with the accordion builder on the left and the review summary on the right. Cards arrange into 2 columns (with the 5th camera centered) at `xl:`.
+- **`1536px+` (`2xl:`):** wide single-row view with all 5 cameras across the top, collapsed steps beneath, and a wide 2-column review panel at the bottom.
 
-- Steps 2–4 are only collapsed headers in the Figma file, so I built those
-  cards from what the review panel shows for them (Cam Unlimited; Sense
-  Motion Sensor + Sense Hub; MicroSD card). Their descriptions are mine.
-- The design's review math doesn't match its own card prices — Cam Pan v3 is
-  $34.98 on the card, but the review line shows ×2 as $47.98, and the
-  $187.89 total follows the review lines. I compute everything from unit
-  prices instead, so the panel stays correct when quantities change. That
-  makes the default total $209.87 rather than the mock's $187.89.
-- Sense Motion Sensor ($59.98 for 2) and the MicroSD card ($41.96 for 2)
-  only appear as line totals in the design, so their unit prices are half
-  of those: $29.99 and $20.98.
-- The Sense Hub says "(Required)", so its stepper can't go below 1.
-- No product photos came with the brief, so the artwork is small inline
-  SVGs in the design's palette. Swapping in real images is a one-file change
-  in `ProductArt.tsx`.
+## Pricing notes
 
-## With more time
+- Totals are computed in integer cents from unit prices multiplied by quantity, separating one-time hardware (+ free Fast Shipping vs. `$5.99` when hardware is selected) from recurring monthly plans.
+- `Wyze Sense Hub (Required)` is automatically included free (`qty: 1`) whenever a sensor is selected, and removed (`qty: 0`) when no sensors are selected.
+- At default quantities, hardware total is **`$199.88`** (saving **`$53.91`** off **`$253.79`**, financing **`$16.66/mo`**) plus **`$9.99/mo`** for Cam Unlimited (saving **`$3.00/mo`**).
 
-- Real product photography and a proper Learn More modal.
-- Persist the whole configuration (not just on "Save for later") and restore
-  it on load.
-- A few component tests around the totals and the stepper sync.
-
-React 19, TypeScript, Vite, Tailwind CSS 4, lucide-react.
+Built with React 19, TypeScript, Vite, Tailwind CSS 4, and `lucide-react`.

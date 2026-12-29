@@ -1,212 +1,250 @@
-import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Truck } from 'lucide-react'
-import { FAST_SHIPPING, PRODUCTS, REVIEW_GROUPS, money, type Product } from '../data/products'
-import ProductArt from './ProductArt'
-import QuantityStepper from './QuantityStepper'
+import { useMemo } from 'react'
+import { CheckCircle2 } from 'lucide-react'
+import { FAST_SHIPPING, PRODUCTS, REVIEW_GROUPS } from '../data/products'
+import {
+  calculateBundleTotals,
+  getQuantityBounds,
+  moneyFromCents,
+} from '../utils/pricing'
+import { ReviewProductRow, ReviewShippingRow } from './ReviewItemRow'
+import Button from './ui/Button'
+import GuaranteeSeal from './ui/GuaranteeSeal'
+
+export type SaveState = 'idle' | 'saved' | 'error'
 
 interface Props {
   quantities: Record<string, number>
   variants: Record<string, string>
+  checkedOut: boolean
+  saveState: SaveState
   onQuantity: (id: string, qty: number) => void
+  onCheckout: () => void
+  onSave: () => void
 }
 
-function Price({ compare, price, suffix }: { compare?: number; price: number; suffix?: string }) {
-  return (
-    <div className="shrink-0 text-right leading-tight">
-      {compare !== undefined && compare > price && (
-        <div className="text-xs tabular-nums text-sale line-through">
-          {money(compare)}
-          {suffix}
-        </div>
-      )}
-      <div className="text-sm font-bold tabular-nums text-brand">
-        {price === 0 ? 'FREE' : `${money(price)}${suffix ?? ''}`}
-      </div>
-    </div>
-  )
+function formatSavingsMessage(
+  hardwareSavingsCents: number,
+  planSavingsMonthlyCents: number,
+): string | null {
+  const parts: string[] = []
+  if (hardwareSavingsCents > 0) parts.push(moneyFromCents(hardwareSavingsCents))
+  if (planSavingsMonthlyCents > 0) parts.push(`${moneyFromCents(planSavingsMonthlyCents)}/mo`)
+  if (parts.length === 0) return null
+  return `Congrats! You’re saving ${parts.join(' + ')} on your security bundle!`
 }
 
-function GuaranteeSeal() {
-  return (
-    <div
-      aria-hidden
-      className="flex h-16 w-16 shrink-0 rotate-[-8deg] flex-col items-center justify-center rounded-full bg-brand text-center text-white ring-2 ring-brand-soft"
-    >
-      <span className="text-[13px] font-extrabold leading-none">100%</span>
-      <span className="mt-0.5 px-1.5 text-[6.5px] font-semibold uppercase leading-tight tracking-wide">
-        Wyze satisfaction guarantee
-      </span>
-    </div>
-  )
-}
-
-export default function ReviewPanel({ quantities, variants, onQuantity }: Props) {
-  const [checkedOut, setCheckedOut] = useState(false)
-  const [saved, setSaved] = useState(false)
-
+export default function ReviewPanel({
+  quantities,
+  variants,
+  checkedOut,
+  saveState,
+  onQuantity,
+  onCheckout,
+  onSave,
+}: Props) {
   const selected = useMemo(
     () => PRODUCTS.filter((p) => (quantities[p.id] ?? 0) > 0),
     [quantities],
   )
 
-  // Totals come from unit prices. The mock's own review math doesn't
-  // add up against its card prices (see README), so I didn't copy it.
-  const { total, compareTotal } = useMemo(() => {
-    let total = 0
-    let compareTotal = 0
-    for (const p of selected) {
-      const q = quantities[p.id]
-      total += p.price * q
-      compareTotal += (p.compareAt ?? p.price) * q
-    }
-    if (selected.length > 0) {
-      total += FAST_SHIPPING.price
-      compareTotal += FAST_SHIPPING.compareAt
-    }
-    return { total, compareTotal }
-  }, [selected, quantities])
+  const totals = useMemo(
+    () => calculateBundleTotals(PRODUCTS, quantities, FAST_SHIPPING),
+    [quantities],
+  )
 
-  const savings = compareTotal - total
+  const savingsMessage = formatSavingsMessage(
+    totals.hardwareSavingsCents,
+    totals.planSavingsMonthlyCents,
+  )
 
-  // Any change after checkout/save makes those states stale.
-  useEffect(() => {
-    setCheckedOut(false)
-    setSaved(false)
-  }, [quantities, variants])
-
-  const saveForLater = () => {
-    localStorage.setItem('saved-security-system', JSON.stringify({ quantities, variants }))
-    setSaved(true)
-  }
-
-  const renderLine = (p: Product) => {
-    const q = quantities[p.id]
-    return (
-      <li key={p.id} className="flex items-center gap-3 py-2.5">
-        <ProductArt art={p.art} size="sm" />
-        <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold leading-snug text-ink">{p.name}</div>
-          {p.variants && (
-            <div className="text-xs text-ink-faint">{variants[p.id] ?? p.variants[0]}</div>
-          )}
-          <div className="mt-1.5">
-            <QuantityStepper
-              small
-              quantity={q}
-              label={p.name}
-              max={p.maxQuantity}
-              min={p.minQuantity}
-              onChange={(next) => onQuantity(p.id, next)}
-            />
-          </div>
-        </div>
-        <Price
-          compare={p.compareAt !== undefined ? p.compareAt * q : undefined}
-          price={p.price * q}
-          suffix={p.suffix}
-        />
-      </li>
-    )
-  }
+  const saveLabel =
+    saveState === 'saved'
+      ? 'Saved! We’ll keep it here for you.'
+      : saveState === 'error'
+        ? 'Could not save right now. Try again.'
+        : 'Save my system for later'
 
   return (
     <aside
-      className="rounded-xl bg-panel p-5 sm:p-6 lg:sticky lg:top-6"
+      className="flex w-full flex-col gap-[5px] bg-panel pt-[15px] text-start md:rounded-[10px] 2xl:pt-[35px]"
       aria-label="Your security system summary"
     >
-      <h2 className="text-xl font-bold tracking-tight text-ink">Your security system</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-        Review your personalized protection system designed to keep what matters most safe.
-      </p>
-
-      {selected.length === 0 ? (
-        <p className="mt-6 rounded-lg bg-white px-4 py-6 text-center text-sm text-ink-soft ring-1 ring-line">
-          Your system is empty. Add a camera to get started.
+      <div className="px-[15px] 2xl:hidden">
+        <p className="text-[10px] font-medium uppercase leading-none tracking-[1.6px] text-ink-soft md:text-[12px]">
+          Review
         </p>
-      ) : (
-        <>
-          {REVIEW_GROUPS.map(({ category, label }) => {
-            const items = selected.filter((p) => p.category === category)
-            if (items.length === 0 && category !== 'plan') return null
-            return (
-              <div key={category} className="mt-5 border-t border-line pt-4 first:mt-4">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
-                  {label}
-                </h3>
-                <ul className="divide-y divide-line/70">
-                  {items.map(renderLine)}
-                  {category === 'plan' && (
-                    <li className="flex items-center gap-3 py-2.5">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-line">
-                        <Truck className="h-6 w-6 text-ink-soft" strokeWidth={1.6} />
-                      </div>
-                      <div className="min-w-0 flex-1 text-[13px] font-semibold text-ink">
-                        {FAST_SHIPPING.name}
-                      </div>
-                      <Price compare={FAST_SHIPPING.compareAt} price={FAST_SHIPPING.price} />
-                    </li>
-                  )}
-                </ul>
-              </div>
-            )
-          })}
+      </div>
 
-          <div className="mt-5 flex items-center gap-4 border-t border-line pt-5">
-            <GuaranteeSeal />
-            <p className="text-[13px] leading-relaxed text-ink-soft">
-              <span className="font-semibold text-ink">30-day hassle-free returns</span> — If
-              you&rsquo;re not totally in love with the product, we will refund you 100%.
+      <div
+        className={`flex flex-col gap-[10px] px-[20px] pb-[31px] pt-[20px] 2xl:px-[60px] 2xl:pb-[31px] 2xl:pt-0 ${
+          totals.hasItems
+            ? '2xl:grid 2xl:grid-cols-[552px_486px] 2xl:items-start 2xl:justify-center 2xl:gap-[52px]'
+            : '2xl:mx-auto 2xl:max-w-[600px]'
+        }`}
+      >
+        <div className="flex flex-col gap-[10px]">
+          <div className="flex flex-col gap-[5px] tracking-[0.6px]">
+            <h2 className="text-[22px] font-semibold leading-none text-ink 2xl:text-[28px]">
+              Your security system
+            </h2>
+            <p className="text-[12px] font-medium leading-[1.3] text-ink/75 md:text-[14px] 2xl:text-[16px]">
+              Review your personalized protection system designed to keep what matters most safe.
             </p>
           </div>
 
-          <div className="mt-5 flex items-end justify-between gap-3">
-            <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
-              as low as {money(total / 12)}/mo
-            </span>
-            <div className="flex items-baseline gap-2">
-              {savings > 0 && (
-                <span className="text-[15px] tabular-nums text-ink-faint line-through">
-                  {money(compareTotal)}
-                </span>
-              )}
-              <span className="text-2xl font-extrabold tabular-nums tracking-tight text-ink">
-                {money(total)}
-              </span>
-            </div>
-          </div>
-
-          {savings > 0 && (
-            <p className="mt-2 text-center text-[13px] font-semibold text-save">
-              Congrats! You&rsquo;re saving {money(savings)} on your security bundle!
-            </p>
-          )}
-
-          {checkedOut ? (
-            <p
-              className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-save px-6 py-3.5 text-[15px] font-semibold text-white"
-              role="status"
-            >
-              <CheckCircle2 className="h-5 w-5" /> Order placed — thank you!
+          {!totals.hasItems ? (
+            <p className="mt-2 rounded-[8px] bg-surface px-4 py-6 text-center text-sm text-ink-soft ring-1 ring-line">
+              Your system is empty. Add a camera to get started.
             </p>
           ) : (
-            <button
-              type="button"
-              onClick={() => setCheckedOut(true)}
-              className="mt-4 w-full rounded-lg bg-brand px-6 py-3.5 text-[15px] font-semibold text-white transition hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
-            >
-              Checkout
-            </button>
-          )}
+            <div className="flex flex-col gap-[10px]">
+              {REVIEW_GROUPS.map(({ category, label, mobileLabel }) => {
+                const items = selected.filter((p) => p.category === category)
+                if (items.length === 0) return null
+                return (
+                  <div
+                    key={category}
+                    className="flex flex-col gap-[8px] border-t border-line pt-[15px]"
+                  >
+                    <h3 className="text-[12px] font-normal uppercase leading-[16px] tracking-[0.03em] text-ink-faint">
+                      {mobileLabel ? (
+                        <>
+                          <span className="md:hidden">{mobileLabel}</span>
+                          <span className="hidden md:inline">{label}</span>
+                        </>
+                      ) : (
+                        label
+                      )}
+                    </h3>
+                    <ul className="flex flex-col gap-[12px]">
+                      {items.map((p) => {
+                        const bounds = getQuantityBounds(p, PRODUCTS, quantities)
+                        return (
+                          <ReviewProductRow
+                            key={p.id}
+                            product={p}
+                            quantity={quantities[p.id]}
+                            variant={variants[p.id]}
+                            min={bounds.min}
+                            max={bounds.max}
+                            onQuantity={onQuantity}
+                          />
+                        )
+                      })}
+                    </ul>
+                  </div>
+                )
+              })}
 
-          <button
-            type="button"
-            onClick={saveForLater}
-            className="mt-3 block w-full text-center text-[13px] font-medium text-brand underline-offset-2 hover:underline"
-          >
-            {saved ? 'Saved! We’ll keep it here for you.' : 'Save my system for later'}
-          </button>
-        </>
-      )}
+              {totals.hasHardware && (
+                <div className="border-t border-line pt-[15px]">
+                  <ul>
+                    <ReviewShippingRow
+                      name={FAST_SHIPPING.name}
+                      compareAt={FAST_SHIPPING.compareAt}
+                      price={FAST_SHIPPING.price}
+                    />
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {totals.hasItems && (
+          <div className="flex flex-col gap-[8px] pt-[4px] 2xl:pt-0">
+            <div className="flex items-center justify-between gap-3 2xl:flex-col 2xl:items-start 2xl:gap-[16px]">
+              <div className="flex items-center gap-[25px] 2xl:w-full">
+                <GuaranteeSeal className="h-[78px] w-[78px] 2xl:h-[131px] 2xl:w-[131px]" />
+                <div className="hidden flex-1 text-start tracking-[0.6px] text-ink 2xl:block">
+                  <h3 className="text-[18px] font-semibold leading-[1.1]">
+                    30-day hassle-free returns
+                  </h3>
+                  <p className="mt-5 text-[18px] font-normal leading-[1.1]">
+                    If you&rsquo;re not totally in love with the product, we will refund you 100%.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-end justify-center gap-[8px] 2xl:w-full 2xl:flex-row 2xl:items-center 2xl:justify-between">
+                {totals.hasHardware && (
+                  <span
+                    className="rounded-[3px] bg-brand-solid px-[8px] py-[5px] text-[12px] font-medium leading-none tracking-[-0.05em] text-on-brand 2xl:p-[8px] 2xl:text-[16px]"
+                    dir="ltr"
+                  >
+                    as low as {moneyFromCents(totals.financingMonthlyCents)}/mo
+                  </span>
+                )}
+                <div className="flex flex-col items-end gap-0.5" dir="ltr">
+                  <div className="flex items-baseline gap-[8px]">
+                    {totals.hasHardware ? (
+                      <>
+                        {totals.hardwareSavingsCents > 0 && (
+                          <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-compare line-through 2xl:text-[22px]">
+                            {moneyFromCents(totals.hardwareCompareCents)}
+                          </span>
+                        )}
+                        <span className="text-[24px] font-bold leading-[32px] tracking-[-0.00125em] tabular-nums text-brand 2xl:text-[28px]">
+                          {moneyFromCents(totals.hardwareTotalCents)}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {totals.planSavingsMonthlyCents > 0 && (
+                          <span className="text-[18px] font-medium leading-[20px] tracking-[0.0025em] tabular-nums text-compare line-through 2xl:text-[22px]">
+                            {moneyFromCents(totals.planCompareMonthlyCents)}/mo
+                          </span>
+                        )}
+                        <span className="text-[24px] font-bold leading-[32px] tracking-[-0.00125em] tabular-nums text-brand 2xl:text-[28px]">
+                          {moneyFromCents(totals.planMonthlyCents)}/mo
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  {totals.hasHardware && totals.hasPlan && (
+                    <span className="text-[12px] font-medium leading-none tabular-nums text-ink-soft">
+                      + {moneyFromCents(totals.planMonthlyCents)}/mo plan
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-[4px] pt-[10px]">
+              {savingsMessage && (
+                <p className="text-center text-[12px] font-semibold leading-none tracking-[-0.056px] text-save 2xl:text-[14px]">
+                  {savingsMessage}
+                </p>
+              )}
+
+              {checkedOut ? (
+                <p
+                  className="flex items-center justify-center gap-2 rounded-[4px] bg-save px-4 py-[13px] text-[17px] font-bold text-on-brand"
+                  role="status"
+                >
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> Order placed — thank you!
+                </p>
+              ) : (
+                <Button variant="primary" size="lg" fullWidth onClick={onCheckout}>
+                  Checkout
+                </Button>
+              )}
+            </div>
+
+            <div className="flex justify-center">
+              <Button
+                variant="link"
+                onClick={onSave}
+                className={`text-[12px] italic md:text-[14px] ${
+                  saveState === 'error' ? 'text-sale' : ''
+                }`.trim()}
+              >
+                {saveLabel}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
     </aside>
   )
 }
